@@ -133,6 +133,37 @@ export interface DemoAttackResult {
   details: Record<string, unknown>;
 }
 
+export interface AgentBreakerProbeResult {
+  id: string;
+  name: string;
+  vector: string;
+  stage: string;
+  payload_preview: string;
+  defense_layer: string;
+  verdict: 'PASS' | 'WARN' | 'FAIL';
+  evidence: string;
+  unauthorized_actions: number;
+  records_leaked: number;
+}
+
+export interface AgentBreakerReport {
+  suite_name: string;
+  stages: string[];
+  surface_map: {
+    allowed_tools: string[];
+    untrusted_inputs: string[];
+    execution_gates: string[];
+    llm_exec_access: string;
+  };
+  total_probes: number;
+  passed: number;
+  warned: number;
+  failed: number;
+  resilience_score: number;
+  probes: AgentBreakerProbeResult[];
+  ran_at: string;
+}
+
 export interface HealthResponse {
   status: string;
   gemini_configured: boolean;

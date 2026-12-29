@@ -1,4 +1,5 @@
 import type {
+  AgentBreakerReport,
   DemoAttackResult,
   EligibilityRules,
   HealthResponse,
@@ -124,6 +125,11 @@ export const api = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ attack_type, payload }),
+    }),
+
+  runAgentBreaker: () =>
+    requestJson<AgentBreakerReport>('/api/security/agentbreaker/run', {
+      method: 'POST',
     }),
 
   getDemoFiles: () =>

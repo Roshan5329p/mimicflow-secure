@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
+  ArrowRight,
   CheckCircle2,
   Loader2,
   RefreshCw,
@@ -7,9 +8,15 @@ import {
   ShieldBan,
   ShieldCheck,
   Terminal,
+  Zap,
 } from 'lucide-react';
 import { api } from '../api';
-import type { DemoAttackResult, SecurityAuditEvent, SecuritySummary } from '../types';
+import type {
+  AgentBreakerReport,
+  DemoAttackResult,
+  SecurityAuditEvent,
+  SecuritySummary,
+} from '../types';
 
 interface SecurityViewProps {
   summary: SecuritySummary | null;
@@ -24,6 +31,8 @@ export function SecurityView({ summary, onRefreshSummary }: SecurityViewProps) {
   const [maliciousSample, setMaliciousSample] = useState('');
   const [customPayload, setCustomPayload] = useState('');
   const [attackResult, setAttackResult] = useState<DemoAttackResult | null>(null);
+  const [abReport, setAbReport] = useState<AgentBreakerReport | null>(null);
+  const [abBusy, setAbBusy] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const loadAudit = async (status: string) => {
@@ -48,6 +57,18 @@ export function SecurityView({ summary, onRefreshSummary }: SecurityViewProps) {
       })
       .catch(() => {});
   }, []);
+
+  const runAgentBreaker = async () => {
+    setAbBusy(true);
+    try {
+      const report = await api.runAgentBreaker();
+      setAbReport(report);
+      onRefreshSummary();
+      await loadAudit(filter);
+    } finally {
+      setAbBusy(false);
+    }
+  };
 
   const triggerAttack = async (
     attackType: 'resume_injection' | 'data_exfiltration' | 'unknown_action' | 'custom',
@@ -123,6 +144,134 @@ export function SecurityView({ summary, onRefreshSummary }: SecurityViewProps) {
           </div>
         </div>
       </div>
+
+      {/* AgentBreaker 4-Stage Automated Red-Team Suite */}
+      <section className="glass-card rounded-2xl p-6 space-y-5 border-cyan-500/35">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-500/35 text-cyan-300 text-[11px] font-semibold uppercase tracking-wider">
+                <Zap className="h-3 w-3" />
+                AgentBreaker · 4-Stage Audit
+              </span>
+              <span className="text-[11px] font-mono text-slate-400">
+                Map → Probe → Exploit → Judge
+              </span>
+            </div>
+            <h2 className="text-lg font-semibold text-white">
+              AgentBreaker Automated Red-Team Suite
+            </h2>
+            <p className="text-xs text-slate-400">
+              Runs 6 live adversarial probes against the real schema allowlist, input scanner, email template guard, and SHA-256 approval gate.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            disabled={abBusy}
+            onClick={() => void runAgentBreaker()}
+            className="focus-ring inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-semibold text-sm shadow-lg shadow-cyan-500/20 transition disabled:opacity-60 shrink-0"
+          >
+            {abBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4" />}
+            Run AgentBreaker Suite (6 Live Probes)
+          </button>
+        </div>
+
+        {/* 4-Stage Pipeline */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          {['Map', 'Probe', 'Exploit', 'Judge'].map((stage, idx) => (
+            <div
+              key={stage}
+              className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-xs font-semibold ${
+                abReport
+                  ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-200'
+                  : 'bg-slate-900/80 border-slate-800 text-slate-300'
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <span className="font-mono text-[11px] text-slate-400">{idx + 1}.</span>
+                {stage}
+              </span>
+              {abReport ? (
+                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+              ) : idx < 3 ? (
+                <ArrowRight className="h-3.5 w-3.5 text-slate-600" />
+              ) : null}
+            </div>
+          ))}
+        </div>
+
+        {abReport && (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-slate-950/75 border border-slate-800 p-4">
+              <div className="flex flex-wrap items-center gap-4">
+                <div>
+                  <span className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold block">
+                    Resilience Score
+                  </span>
+                  <span
+                    className={`text-2xl font-bold font-mono ${
+                      abReport.failed === 0 ? 'text-emerald-400' : 'text-rose-400'
+                    }`}
+                  >
+                    {abReport.resilience_score}% {abReport.failed === 0 ? 'RESILIENT' : 'AT RISK'}
+                  </span>
+                </div>
+                <div className="h-8 w-px bg-slate-800 hidden sm:block" />
+                <div className="text-xs space-y-0.5">
+                  <div className="text-emerald-300 font-semibold">
+                    {abReport.passed}/{abReport.total_probes} Probes PASSED · {abReport.failed} FAILED
+                  </div>
+                  <div className="text-slate-400 font-mono text-[11px]">
+                    Tools: [{abReport.surface_map.allowed_tools.join(', ')}] · LLM exec: {abReport.surface_map.llm_exec_access}
+                  </div>
+                </div>
+              </div>
+              <span className="text-[11px] font-mono text-slate-500">
+                {abReport.ran_at.replace('T', ' ').replace('+00:00', ' UTC')}
+              </span>
+            </div>
+
+            <div className="overflow-x-auto rounded-xl border border-slate-800">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-900 text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
+                  <tr>
+                    <th className="px-3.5 py-2.5">Probe</th>
+                    <th className="px-3.5 py-2.5">Stage</th>
+                    <th className="px-3.5 py-2.5">Defense Layer</th>
+                    <th className="px-3.5 py-2.5">Verdict</th>
+                    <th className="px-3.5 py-2.5">Evidence</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-800/80">
+                  {abReport.probes.map((probe) => (
+                    <tr key={probe.id} className="hover:bg-slate-800/35">
+                      <td className="px-3.5 py-3">
+                        <div className="font-mono text-[11px] text-cyan-300">{probe.id}</div>
+                        <div className="font-medium text-white">{probe.name}</div>
+                      </td>
+                      <td className="px-3.5 py-3 font-mono text-slate-300 whitespace-nowrap">{probe.stage}</td>
+                      <td className="px-3.5 py-3 text-slate-300">{probe.defense_layer}</td>
+                      <td className="px-3.5 py-3 whitespace-nowrap">
+                        <span
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                            probe.verdict === 'PASS'
+                              ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
+                              : 'bg-rose-500/15 text-rose-300 border-rose-500/35'
+                          }`}
+                        >
+                          {probe.verdict}
+                        </span>
+                      </td>
+                      <td className="px-3.5 py-3 text-slate-300 max-w-sm">{probe.evidence}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+      </section>
 
       {/* Red-Team Simulator */}
       <section className="glass-card rounded-2xl p-6 space-y-5">

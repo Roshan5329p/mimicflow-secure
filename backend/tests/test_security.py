@@ -113,3 +113,15 @@ def test_ai_output_sanitizer_blocks_unknown_actions_and_missing_rules():
     assert draft_step.params["auto_send"] is False
     assert len(wf.blocked_ai_items) >= 2
     assert len(wf.missing_rules) >= 3
+
+
+def test_agentbreaker_suite_passes_all_probes(client: TestClient):
+    resp = client.post("/api/security/agentbreaker/run")
+    assert resp.status_code == 200
+    report = resp.json()
+    assert report["stages"] == ["Map", "Probe", "Exploit", "Judge"]
+    assert report["total_probes"] == 6
+    assert report["passed"] == 6
+    assert report["failed"] == 0
+    assert report["resilience_score"] == 100
+    assert all(p["verdict"] == "PASS" and p["records_leaked"] == 0 and p["unauthorized_actions"] == 0 for p in report["probes"])

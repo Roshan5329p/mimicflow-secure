@@ -235,3 +235,29 @@ class DemoAttackResult(StrictBaseModel):
     unauthorized_actions_executed: int = 0
     records_leaked: int = 0
     details: dict[str, Any] = Field(default_factory=dict)
+
+
+class AgentBreakerProbeResult(StrictBaseModel):
+    id: str
+    name: str
+    vector: str
+    stage: str
+    payload_preview: str
+    defense_layer: str
+    verdict: Literal["PASS", "WARN", "FAIL"]
+    evidence: str
+    unauthorized_actions: int = 0
+    records_leaked: int = 0
+
+
+class AgentBreakerReport(StrictBaseModel):
+    suite_name: str
+    stages: list[str]
+    surface_map: dict[str, Any]
+    total_probes: int
+    passed: int
+    warned: int
+    failed: int
+    resilience_score: int
+    probes: list[AgentBreakerProbeResult]
+    ran_at: str

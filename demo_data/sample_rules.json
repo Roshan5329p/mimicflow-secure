@@ -1,0 +1,7 @@
+{
+  "min_cgpa": 7.5,
+  "allowed_branches": ["CSE", "ECE", "DSAI"],
+  "max_backlogs": 0,
+  "company_name": "Vertex Robotics",
+  "role_title": "Software Engineering Intern"
+}

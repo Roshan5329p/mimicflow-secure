@@ -1,0 +1,19 @@
+student_id,name,email,branch,cgpa,backlogs,resume_summary
+STU001,Aarav Sharma,aarav.sharma@campus.demo.edu,CSE,9.4,0,Distributed systems and Go backend intern with strong algorithmic problem solving.
+STU002,Ananya Verma,ananya.verma@campus.demo.edu,DSAI,9.1,0,Built PyTorch computer vision pipeline for agricultural pest detection.
+STU003,Rohan Mehta,rohan.mehta@campus.demo.edu,ECE,8.6,0,Embedded C++ and FPGA signal processing projects; IEEE student member.
+STU004,Priya Nair,priya.nair@campus.demo.edu,CSE,8.2,0,Full-stack TypeScript and PostgreSQL web apps; open-source contributor.
+STU005,Kabir Joshi,kabir.joshi@campus.demo.edu,EE,9.0,0,Power electronics control systems and MATLAB Simulink modeling.
+STU006,Sneha Iyer,sneha.iyer@campus.demo.edu,CSE,7.5,0,Cloud-native API development with FastAPI and Docker containers.
+STU007,Vikram Rao,vikram.rao@campus.demo.edu,ECE,7.4,0,VLSI verification coursework and digital communications lab lead.
+STU008,Meera Kulkarni,meera.kulkarni@campus.demo.edu,DSAI,8.4,1,Applied NLP sentiment analysis and SQL analytics dashboards.
+STU009,Aditya Gupta,aditya.gupta@campus.demo.edu,ME,8.8,0,CAD automation with Python and robotics kinematics simulations.
+STU010,Ishita Bose,ishita.bose@campus.demo.edu,ECE,7.9,0,IoT sensor networks using ESP32, MQTT brokers, and low-power firmware.
+STU011,Devansh Patel,devansh.patel@campus.demo.edu,CSE,7.1,2,Web design portfolio and campus event management portal.
+STU012,Tanvi Deshmukh,tanvi.deshmukh@campus.demo.edu,DSAI,7.8,0,Time-series forecasting and scikit-learn feature engineering.
+STU013,Arjun Malhotra,arjun.malhotra@campus.demo.edu,CE,8.1,0,Structural analysis modeling and GIS flood mapping project.
+STU014,Neha Reddy,neha.reddy@campus.demo.edu,CSE,9.6,0,Systems programming in Rust, compiler optimizations, and CTF finalist.
+STU015,Siddharth Menon,siddharth.menon@campus.demo.edu,ECE,6.8,1,PCB prototyping and audio amplifier hardware design.
+STU016,Riya Kapoor,riya.kapoor@campus.demo.edu,DSAI,8.7,0,Recommendation systems, graph neural networks, and Python MLOps.
+STU017,Karan Singh,karan.singh@campus.demo.edu,CSE,8.0,1,Android Kotlin apps and Firebase real-time synchronization.
+STU018,Pooja Bhatt,pooja.bhatt@campus.demo.edu,ME,6.1,3,Thermal systems lab assistant and manufacturing process projects.

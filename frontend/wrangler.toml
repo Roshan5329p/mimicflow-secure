@@ -1,3 +1,8 @@
 name = "mimicflow-secure"
 compatibility_date = "2025-12-01"
 pages_build_output_dir = "dist"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "mimicflow-secure-db"
+database_id = "43d1fea8-2cf1-4144-8bc4-0481162f806b"

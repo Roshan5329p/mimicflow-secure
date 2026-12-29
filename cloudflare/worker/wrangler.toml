@@ -1,0 +1,11 @@
+name = "mimicflow-secure-api"
+main = "index.js"
+compatibility_date = "2025-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "mimicflow-secure-db"
+database_id = "43d1fea8-2cf1-4144-8bc4-0481162f806b"
+
+[vars]
+GEMINI_MODEL = "gemini-3.5-flash-lite"

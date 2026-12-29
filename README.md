@@ -120,6 +120,36 @@ Open **http://127.0.0.1:5173** in your browser.
    - Show green **Approved** vs red **Blocked/Rejected** counters and the live audit log.
    - Run **Simulate Resume Rule Override**, **Simulate Student Record Exfiltration**, and **Simulate Unknown Action (`send_email`)** — verify `0` unauthorized actions executed and `0` records leaked.
 
+## Deployment (Cloudflare Pages + FastAPI Backend)
+
+Because MimicFlow Secure keeps `GEMINI_API_KEY` private and enforces Pydantic/approval security checks on a Python FastAPI server, deploy the **static frontend on Cloudflare Pages** and the **Python API on Render or Railway**.
+
+### 1. Frontend — Cloudflare Pages (Git Integration)
+
+Connect the GitHub repo `Roshan5329p/mimicflow-secure` in Cloudflare Dashboard (**Workers & Pages → Create → Pages → Connect to Git**) with:
+
+- **Framework preset:** `Vite` (or `None`)
+- **Root directory:** `frontend`
+- **Build command:** `npm run build`
+- **Build output directory:** `dist`
+- **Environment variable:** `VITE_API_BASE_URL=https://<your-backend-url>`
+
+SPA routing (`/* /index.html 200`) is handled automatically by [frontend/public/_redirects](frontend/public/_redirects), and [frontend/wrangler.toml](frontend/wrangler.toml) defines the project output directory.
+
+### 2. Frontend — Cloudflare Pages (Direct CLI Deploy)
+
+```powershell
+Set-Location frontend
+npm.cmd run build
+npx.cmd wrangler pages deploy dist --project-name mimicflow-secure
+Set-Location ..
+```
+
+### 3. Backend — Render / Railway
+
+- **Render (Blueprint):** Connect this GitHub repo using [render.yaml](render.yaml). Set `GEMINI_API_KEY` (keep billing off for free tier) and keep `CORS_ORIGINS=https://mimicflow-secure.pages.dev` (add any custom domain or preview URL comma-separated).
+- **Railway:** Connect this GitHub repo (uses [Procfile](Procfile)). Set `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.5-flash-lite`, and `CORS_ORIGINS=https://mimicflow-secure.pages.dev`.
+
 ## Demo Data Safety
 
 All student names, IDs, emails (`@campus.demo.edu`), and malicious resume payloads are 100% synthetic.

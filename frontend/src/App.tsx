@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { AlertTriangle } from 'lucide-react';
 import { api } from './api';
 import { ReviewView } from './components/ReviewView';
 import { RunView } from './components/RunView';
@@ -14,6 +15,7 @@ export default function App() {
   const [summary, setSummary] = useState<SecuritySummary | null>(null);
   const [geminiConfigured, setGeminiConfigured] = useState(false);
   const [modelName, setModelName] = useState('gemini-3.5-flash-lite');
+  const [backendOnline, setBackendOnline] = useState<boolean | null>(null);
 
   const refreshSecurity = useCallback(() => {
     void api
@@ -22,8 +24,11 @@ export default function App() {
         setSummary(s);
         setGeminiConfigured(s.gemini_configured);
         setModelName(s.gemini_model);
+        setBackendOnline(true);
       })
-      .catch(() => {});
+      .catch(() => {
+        setBackendOnline(false);
+      });
   }, []);
 
   useEffect(() => {
@@ -33,8 +38,11 @@ export default function App() {
       .then((h) => {
         setGeminiConfigured(h.gemini_configured);
         setModelName(h.model);
+        setBackendOnline(true);
       })
-      .catch(() => {});
+      .catch(() => {
+        setBackendOnline(false);
+      });
     void api
       .listWorkflows()
       .then((list) => {
@@ -55,6 +63,22 @@ export default function App() {
       />
 
       <main className="flex-1 min-w-0 p-5 sm:p-8 lg:p-10 max-w-6xl w-full mx-auto">
+        {backendOnline === false && (
+          <div
+            role="status"
+            className="mb-6 rounded-2xl bg-amber-500/10 border border-amber-500/35 px-4 py-3 text-xs sm:text-sm text-amber-100 flex items-start gap-3"
+          >
+            <AlertTriangle className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
+            <div>
+              <p className="font-semibold text-amber-200">Backend API Not Connected</p>
+              <p className="text-amber-100/80 mt-0.5">
+                This static Pages frontend is live. Deploy the FastAPI backend (e.g., Render or Railway) and set the{' '}
+                <code className="font-mono text-amber-300">VITE_API_BASE_URL</code> build variable (plus{' '}
+                <code className="font-mono text-amber-300">CORS_ORIGINS</code> on the backend) to enable live workflow execution.
+              </p>
+            </div>
+          </div>
+        )}
         {activeTab === 'teach' && (
           <TeachView
             workflow={workflow}

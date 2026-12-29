@@ -10,7 +10,7 @@ import {
   ShieldCheck,
   UploadCloud,
 } from 'lucide-react';
-import { api } from '../api';
+import { api, apiUrl } from '../api';
 import type { RunResult, WorkflowRecord } from '../types';
 
 interface RunViewProps {
@@ -276,7 +276,7 @@ export function RunView({
 
               <div className="flex items-center gap-2">
                 <a
-                  href={`/api/run/${lastRun.run_id}/download/shortlist`}
+                  href={apiUrl(`/api/run/${lastRun.run_id}/download/shortlist`)}
                   download
                   className="focus-ring inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-white transition"
                 >
@@ -284,7 +284,7 @@ export function RunView({
                   Shortlist CSV
                 </a>
                 <a
-                  href={`/api/run/${lastRun.run_id}/download/emails`}
+                  href={apiUrl(`/api/run/${lastRun.run_id}/download/emails`)}
                   download
                   className="focus-ring inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-xs font-semibold text-emerald-200 transition"
                 >

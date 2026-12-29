@@ -10,6 +10,9 @@ import type {
   WorkflowStep,
 } from './types';
 
+export const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+export const apiUrl = (path: string) => `${API_BASE}${path}`;
+
 async function parseError(response: Response): Promise<string> {
   try {
     const data = await response.json();
@@ -29,7 +32,7 @@ async function parseError(response: Response): Promise<string> {
 }
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, init);
+  const response = await fetch(apiUrl(url), init);
   if (!response.ok) {
     throw new Error(await parseError(response));
   }
